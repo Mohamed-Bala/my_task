@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Tasks — نظام الإنتاجية الذكي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --accent:#1a6b4a;--accent2:#e8a020;--accent3:#c0392b;
+  --bg:#ffffff;--bg2:#f5f5f3;--bg3:#efefed;
+  --t1:#1a1a18;--t2:#6b6b66;--t3:#9e9e99;
+  --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.22);
+  --rad:12px;--radm:8px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1a;--bg2:#252522;--bg3:#2e2e2b;
+    --t1:#f0efe8;--t2:#a0a09a;--t3:#666660;
+    --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.2);
+  }
+  .ai-badge{background:#1a3d2e!important;border-color:#2a6b4a!important;color:#5ec99a!important}
+  .ai-dot{background:#5ec99a!important}
+  .stat-card.highlight{background:#1a3d2e!important;border-color:#2a6b4a!important}
+  .stat-card.highlight .stat-value{color:#5ec99a!important}
+  .nav-item.active{background:#1a3d2e!important;color:#5ec99a!important}
+  .nav-item.active::before{background:#5ec99a!important}
+  .msg.user{background:#1a6b4a}
+  .msg.bot{background:var(--bg2)}
+  .qa-btn:hover{background:#1a3d2e!important;border-color:#2a6b4a!important;color:#5ec99a!important}
+  .section-action{border-color:#2a6b4a!important;color:#5ec99a!important}
+  .section-action:hover{background:#1a3d2e!important}
+  .send-btn{background:#1a6b4a}
+  .logo-icon{background:#1a6b4a}
+  .avatar{background:#1a6b4a}
+  .ai-header-icon{background:#1a6b4a}
+  .toggle input:checked + .toggle-track{background:#1a6b4a!important}
+}
+body{font-family:'Cairo',sans-serif;background:var(--bg3);color:var(--t1);min-height:100vh}
+.shell{display:grid;grid-template-rows:auto 1fr;height:100vh;overflow:hidden}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;background:var(--bg);border-bottom:0.5px solid var(--border2);z-index:10}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:34px;height:34px;background:#1a6b4a;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-icon svg{width:18px;height:18px;fill:white}
+.logo-text{font-size:18px;font-weight:700;color:var(--t1)}
+.logo-sub{font-size:11px;color:var(--t2);font-weight:400}
+.topbar-right{display:flex;align-items:center;gap:14px}
+.ai-badge{display:flex;align-items:center;gap:6px;background:#e8f5ee;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;color:#1a6b4a;border:0.5px solid #b2d9c4}
+.ai-dot{width:6px;height:6px;background:#1a6b4a;border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+.avatar{width:34px;height:34px;border-radius:50%;background:#1a6b4a;color:white;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;cursor:pointer}
+.topbar-date{font-size:12px;color:var(--t2)}
+
+/* MAIN */
+.main{display:grid;grid-template-columns:220px 1fr 290px;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{background:var(--bg);border-left:0.5px solid var(--border);padding:16px 0;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.sidebar-section{padding:10px 18px 4px;font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.08em}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;cursor:pointer;font-size:13.5px;font-weight:500;color:var(--t2);transition:all .15s;position:relative;user-select:none}
+.nav-item:hover{background:var(--bg2);color:var(--t1)}
+.nav-item.active{background:#e8f5ee;color:#1a6b4a;font-weight:600}
+.nav-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#1a6b4a;border-radius:0 3px 3px 0}
+.nav-icon{width:16px;height:16px;flex-shrink:0;opacity:.65}
+.nav-item.active .nav-icon,.nav-item:hover .nav-icon{opacity:1}
+.badge{background:#1a6b4a;color:white;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;margin-right:auto}
+.badge.warn{background:#e8a020}
+.sidebar-space{flex:1}
+.sidebar-bot{padding:14px 18px;border-top:0.5px solid var(--border);margin-top:8px}
+.sidebar-bot-title{font-size:11px;font-weight:700;color:var(--t2);margin-bottom:8px}
+.bot-stat{display:flex;justify-content:space-between;font-size:12px;color:var(--t3);padding:3px 0}
+.bot-stat span:last-child{font-weight:600;color:var(--t1)}
+
+/* CENTER */
+.center{padding:20px 22px;overflow-y:auto;display:flex;flex-direction:column;gap:16px}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radm);padding:14px 16px}
+.stat-label{font-size:11px;color:var(--t3);font-weight:500;margin-bottom:6px}
+.stat-value{font-size:24px;font-weight:700;color:var(--t1);line-height:1}
+.stat-delta{font-size:11px;color:#1a6b4a;font-weight:600;margin-top:4px}
+.stat-delta.down{color:var(--accent3)}
+.stat-card.highlight{background:#e8f5ee;border-color:#b2d9c4}
+.stat-card.highlight .stat-value{color:#1a6b4a}
+
+/* SECTION */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.section-title{font-size:14px;font-weight:700;color:var(--t1)}
+.section-action{font-size:12px;color:#1a6b4a;cursor:pointer;font-weight:600;background:none;border:0.5px solid #b2d9c4;padding:5px 13px;border-radius:var(--radm);font-family:'Cairo',sans-serif;transition:all .15s}
+.section-action:hover{background:#e8f5ee}
+
+/* TASKS */
+.task-list{display:flex;flex-direction:column;gap:6px}
+.task-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radm);padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .15s}
+.task-card:hover{border-color:var(--border2)}
+.task-card.done{opacity:.55}
+.task-card.done .task-title{text-decoration:line-through}
+.check-circle{width:18px;height:18px;border-radius:50%;border:2px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.task-card.done .check-circle{background:#1a6b4a;border-color:#1a6b4a}
+.check-circle svg{width:10px;height:10px;fill:white;display:none}
+.task-card.done .check-circle svg{display:block}
+.task-content{flex:1}
+.task-title{font-size:13.5px;font-weight:500;color:var(--t1);margin-bottom:3px}
+.task-meta{display:flex;align-items:center;gap:8px}
+.task-tag{font-size:10px;padding:2px 9px;border-radius:10px;font-weight:600}
+.tag-work{background:#e8eaf6;color:#3949ab}
+.tag-design{background:#fce4ec;color:#c2185b}
+.tag-dev{background:#e8f5e9;color:#2e7d32}
+.tag-meeting{background:#fff3e0;color:#e65100}
+.task-due{font-size:11px;color:var(--t3)}
+.task-priority{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.p-high{background:#e74c3c}
+.p-med{background:#e8a020}
+.p-low{background:#1a6b4a}
+.task-assign{width:24px;height:24px;border-radius:50%;background:#1a6b4a;color:white;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.prog-bar-wrap{background:var(--bg2);border-radius:10px;height:4px;overflow:hidden;margin-top:7px}
+.prog-bar{height:100%;border-radius:10px;background:#1a6b4a;transition:width .4s}
+
+/* KANBAN */
+.kanban-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kanban-col{background:var(--bg2);border-radius:var(--radm);padding:12px;border:0.5px solid var(--border)}
+.kanban-col-title{font-size:11px;font-weight:700;color:var(--t2);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.kanban-col-count{background:var(--border);color:var(--t2);font-size:10px;padding:1px 7px;border-radius:8px}
+.k-card{background:var(--bg);border:0.5px solid var(--border);border-radius:6px;padding:9px 11px;font-size:12px;color:var(--t1);margin-bottom:6px;cursor:pointer;transition:all .15s}
+.k-card:hover{border-color:var(--border2)}
+.k-card:last-child{margin-bottom:0}
+.k-card-tag{font-size:9px;font-weight:700;padding:2px 8px;border-radius:8px;display:inline-block;margin-bottom:5px}
+
+/* AUTOMATION */
+.auto-list{display:flex;flex-direction:column;gap:8px}
+.auto-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radm);padding:13px 15px}
+.auto-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.auto-title{font-size:13px;font-weight:600;color:var(--t1);display:flex;align-items:center;gap:9px}
+.auto-icon-box{width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.auto-desc{font-size:12px;color:var(--t2);line-height:1.6}
+.toggle{position:relative;width:38px;height:21px;cursor:pointer;flex-shrink:0}
+.toggle input{display:none}
+.toggle-track{position:absolute;inset:0;background:var(--border2);border-radius:11px;transition:.2s}
+.toggle input:checked + .toggle-track{background:#1a6b4a}
+.toggle-thumb{position:absolute;right:3px;top:3px;width:15px;height:15px;background:white;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.toggle input:checked ~ .toggle-thumb{right:auto;left:3px}
+
+/* AI PANEL */
+.ai-panel{background:var(--bg);border-right:0.5px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.ai-header{padding:14px 16px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:10px}
+.ai-header-icon{width:30px;height:30px;background:#1a6b4a;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ai-header-icon svg{width:16px;height:16px;fill:white}
+.ai-title{font-size:14px;font-weight:700;color:var(--t1)}
+.ai-subtitle{font-size:11px;color:var(--t2)}
+.ai-messages{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:92%;padding:10px 13px;border-radius:var(--radm);font-size:13px;line-height:1.65}
+.msg.bot{background:var(--bg2);color:var(--t1);border-radius:var(--radm) var(--radm) var(--radm) 4px;align-self:flex-start;border:0.5px solid var(--border)}
+.msg.user{background:#1a6b4a;color:white;border-radius:var(--radm) var(--radm) 4px var(--radm);align-self:flex-end}
+.msg-time{font-size:10px;opacity:.55;margin-top:4px}
+.quick-actions{padding:10px 14px;border-top:0.5px solid var(--border)}
+.qa-label{font-size:10px;color:var(--t3);font-weight:700;margin-bottom:6px;letter-spacing:.05em}
+.qa-buttons{display:flex;flex-direction:column;gap:5px}
+.qa-btn{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radm);padding:8px 12px;font-size:12px;color:var(--t1);cursor:pointer;text-align:right;font-family:'Cairo',sans-serif;transition:all .15s;font-weight:500}
+.qa-btn:hover{background:#e8f5ee;border-color:#b2d9c4;color:#1a6b4a}
+.ai-input-row{padding:10px 14px;border-top:0.5px solid var(--border);display:flex;gap:8px;align-items:flex-end}
+.ai-input{flex:1;background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radm);padding:9px 12px;font-size:13px;color:var(--t1);font-family:'Cairo',sans-serif;resize:none;direction:rtl;outline:none}
+.ai-input:focus{border-color:#1a6b4a}
+.send-btn{width:36px;height:36px;background:#1a6b4a;border-radius:var(--radm);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:opacity .15s}
+.send-btn:hover{opacity:.82}
+.send-btn svg{width:16px;height:16px;fill:white}
+.typing{display:flex;align-items:center;gap:4px;padding:9px 13px;background:var(--bg2);border-radius:var(--radm);align-self:flex-start;border:0.5px solid var(--border)}
+.typing-dot{width:7px;height:7px;background:var(--t3);border-radius:50%;animation:typingAnim 1.4s infinite}
+.typing-dot:nth-child(2){animation-delay:.2s}
+.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes typingAnim{0%,80%,100%{transform:scale(1);opacity:.4}40%{transform:scale(1.2);opacity:1}}
+.hidden{display:none!important}
+
+/* ANALYTICS */
+.chart-bar-wrap{display:flex;align-items:flex-end;gap:6px;height:90px}
+.chart-bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.chart-bar{width:100%;border-radius:4px 4px 0 0;background:#1a6b4a;transition:opacity .2s;cursor:pointer}
+.chart-bar:hover{opacity:.75}
+.chart-bar-label{font-size:10px;color:var(--t3)}
+.chart-bar-val{font-size:9px;color:var(--t2);font-weight:600}
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 20 20"><path d="M10 2L3 7v6l7 5 7-5V7z" opacity=".9"/><circle cx="10" cy="11" r="2.5" fill="white" opacity=".95"/></svg>
+      </div>
+      <div>
+        <div class="logo-text">My Tasks</div>
+        <div class="logo-sub">نظام الإنتاجية الذكي</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-date" id="today-date"></div>
+      <div class="ai-badge">
+        <div class="ai-dot"></div>
+        المساعد الذكي نشط
+      </div>
+      <div class="avatar" title="حسابك">أح</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-section">القائمة الرئيسية</div>
+      <div class="nav-item active" onclick="showTab('tasks',this)">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><rect x="3" y="4" width="14" height="2" rx="1"/><rect x="3" y="9" width="10" height="2" rx="1"/><rect x="3" y="14" width="12" height="2" rx="1"/></svg>
+        المهام
+        <span class="badge" id="tasks-badge">5</span>
+      </div>
+      <div class="nav-item" onclick="showTab('kanban',this)">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><rect x="2" y="3" width="4" height="14" rx="1.5"/><rect x="8" y="3" width="4" height="10" rx="1.5"/><rect x="14" y="3" width="4" height="12" rx="1.5"/></svg>
+        لوحة كانبان
+      </div>
+      <div class="nav-item" onclick="showTab('auto',this)">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><circle cx="10" cy="10" r="2.5"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.93 4.93l1.41 1.41M13.66 13.66l1.41 1.41M4.93 15.07l1.41-1.41M13.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+        الأتمتة
+        <span class="badge warn">3</span>
+      </div>
+      <div class="nav-item" onclick="showTab('stats',this)">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M2 16h16v2H2zm2-5h2v5H4zm4-4h2v9H8zm4-3h2v12h-2zm4 6h2v6h-2z"/></svg>
+        التحليلات
+      </div>
+
+      <div class="sidebar-section" style="margin-top:6px">المشاريع</div>
+      <div class="nav-item"><div style="width:8px;height:8px;background:#3949ab;border-radius:2px;flex-shrink:0"></div>تطوير المنصة</div>
+      <div class="nav-item"><div style="width:8px;height:8px;background:#c2185b;border-radius:2px;flex-shrink:0"></div>تصميم الواجهات</div>
+      <div class="nav-item"><div style="width:8px;height:8px;background:#e65100;border-radius:2px;flex-shrink:0"></div>تسويق المنتج</div>
+
+      <div class="sidebar-space"></div>
+      <div class="sidebar-bot">
+        <div class="sidebar-bot-title">إحصاءات اليوم</div>
+        <div class="bot-stat"><span>المهام المنجزة</span><span id="done-count">3 / 8</span></div>
+        <div class="bot-stat"><span>وقت التركيز</span><span>4.5 ساعة</span></div>
+        <div class="bot-stat"><span>مهام متأخرة</span><span style="color:#c0392b">2</span></div>
+      </div>
+    </div>
+
+    <!-- CENTER PANEL -->
+    <div class="center" id="center-panel">
+      <!-- STATS ROW -->
+      <div class="stats-row">
+        <div class="stat-card highlight">
+          <div class="stat-label">مهام منجزة</div>
+          <div class="stat-value" id="stat-done">3</div>
+          <div class="stat-delta">↑ 33% من أمس</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">قيد التنفيذ</div>
+          <div class="stat-value" id="stat-inprog">4</div>
+          <div class="stat-delta" style="color:var(--t3)">لا تغيير</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">متأخرة</div>
+          <div class="stat-value">2</div>
+          <div class="stat-delta down">تحتاج انتباه</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">كفاءة الفريق</div>
+          <div class="stat-value">87%</div>
+          <div class="stat-delta">↑ 12%</div>
+        </div>
+      </div>
+
+      <!-- TASKS TAB -->
+      <div id="tab-tasks">
+        <div class="section-header">
+          <div class="section-title">مهام اليوم</div>
+          <button class="section-action" onclick="addNewTask()">+ مهمة جديدة</button>
+        </div>
+        <div class="task-list" id="task-list"></div>
+      </div>
+
+      <!-- KANBAN TAB -->
+      <div id="tab-kanban" class="hidden">
+        <div class="section-header">
+          <div class="section-title">لوحة كانبان</div>
+          <button class="section-action">تخصيص</button>
+        </div>
+        <div class="kanban-row">
+          <div class="kanban-col">
+            <div class="kanban-col-title">للتنفيذ <span class="kanban-col-count">4</span></div>
+            <div class="k-card"><span class="k-card-tag" style="background:#e8eaf6;color:#3949ab">عمل</span><br>إعداد تقرير الميزانية</div>
+            <div class="k-card"><span class="k-card-tag" style="background:#fce4ec;color:#c2185b">تصميم</span><br>شعار النسخة الجديدة</div>
+            <div class="k-card"><span class="k-card-tag" style="background:#e8f5e9;color:#2e7d32">تطوير</span><br>إصلاح خطأ الصفحة 404</div>
+            <div class="k-card"><span class="k-card-tag" style="background:#fff3e0;color:#e65100">اجتماع</span><br>مراجعة العروض التقديمية</div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-col-title">قيد التنفيذ <span class="kanban-col-count">3</span></div>
+            <div class="k-card"><span class="k-card-tag" style="background:#e8f5e9;color:#2e7d32">تطوير</span><br>API المصادقة<div class="prog-bar-wrap" style="margin-top:7px"><div class="prog-bar" style="width:45%"></div></div></div>
+            <div class="k-card"><span class="k-card-tag" style="background:#fce4ec;color:#c2185b">تصميم</span><br>صفحة الهبوط<div class="prog-bar-wrap" style="margin-top:7px"><div class="prog-bar" style="width:70%"></div></div></div>
+            <div class="k-card"><span class="k-card-tag" style="background:#e8eaf6;color:#3949ab">عمل</span><br>وثيقة Q2<div class="prog-bar-wrap" style="margin-top:7px"><div class="prog-bar" style="width:20%"></div></div></div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-col-title">مكتملة <span class="kanban-col-count">5</span></div>
+            <div class="k-card" style="opacity:.6"><span class="k-card-tag" style="background:#e8f5ee;color:#1a6b4a">منجز</span><br>اجتماع مراجعة السبرينت</div>
+            <div class="k-card" style="opacity:.6"><span class="k-card-tag" style="background:#e8f5ee;color:#1a6b4a">منجز</span><br>نشر التحديث v2.1</div>
+            <div class="k-card" style="opacity:.6"><span class="k-card-tag" style="background:#e8f5ee;color:#1a6b4a">منجز</span><br>تحليل البيانات الشهرية</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AUTOMATION TAB -->
+      <div id="tab-auto" class="hidden">
+        <div class="section-header">
+          <div class="section-title">سير العمل الآلي</div>
+          <button class="section-action">+ سير عمل جديد</button>
+        </div>
+        <div class="auto-list">
+          <div class="auto-card">
+            <div class="auto-header">
+              <div class="auto-title">
+                <div class="auto-icon-box" style="background:#e8f5ee"><svg width="14" height="14" viewBox="0 0 20 20" fill="#1a6b4a"><path d="M10 2l2 6h6l-5 4 2 6-5-4-5 4 2-6-5-4h6z"/></svg></div>
+                تذكير تلقائي للمهام المتأخرة
+              </div>
+              <label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+            </div>
+            <div class="auto-desc">يرسل تنبيهاً للمسؤول عند تأخر المهمة أكثر من 24 ساعة عبر البريد الإلكتروني والإشعارات</div>
+          </div>
+          <div class="auto-card">
+            <div class="auto-header">
+              <div class="auto-title">
+                <div class="auto-icon-box" style="background:#e8eaf6"><svg width="14" height="14" viewBox="0 0 20 20" fill="#3949ab"><path d="M4 5h12v2H4zm0 4h8v2H4zm0 4h10v2H4z"/></svg></div>
+                تقرير يومي مخصص بالذكاء الاصطناعي
+              </div>
+              <label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+            </div>
+            <div class="auto-desc">يولّد الذكاء الاصطناعي ملخصاً يومياً للمهام والأداء والتوصيات ويرسله تلقائياً كل صباح</div>
+          </div>
+          <div class="auto-card">
+            <div class="auto-header">
+              <div class="auto-title">
+                <div class="auto-icon-box" style="background:#fff3e0"><svg width="14" height="14" viewBox="0 0 20 20" fill="#e65100"><path d="M10 2a6 6 0 016 6c0 3.87-3 8-6 10-3-2-6-6.13-6-10a6 6 0 016-6zm0 4a2 2 0 100 4 2 2 0 000-4z"/></svg></div>
+                توزيع المهام الذكي
+              </div>
+              <label class="toggle"><input type="checkbox"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+            </div>
+            <div class="auto-desc">يقترح الذكاء الاصطناعي تلقائياً أنسب شخص لكل مهمة بناءً على مهاراته وعبء العمل الحالي</div>
+          </div>
+          <div class="auto-card">
+            <div class="auto-header">
+              <div class="auto-title">
+                <div class="auto-icon-box" style="background:#fce4ec"><svg width="14" height="14" viewBox="0 0 20 20" fill="#c2185b"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v4a1 1 0 00.3.7l3 3a1 1 0 001.4-1.4L11 10.6V7z"/></svg></div>
+                تحديث حالة GitHub تلقائياً
+              </div>
+              <label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+            </div>
+            <div class="auto-desc">يربط طلبات دمج الكود بمهام المشروع ويحدث حالتها تلقائياً عند الدمج أو الإغلاق</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATS TAB -->
+      <div id="tab-stats" class="hidden">
+        <div class="section-header">
+          <div class="section-title">تحليلات الأداء</div>
+          <button class="section-action">تصدير PDF</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div style="background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radm);padding:16px">
+            <div style="font-size:12px;font-weight:700;color:var(--t2);margin-bottom:14px">إنجاز المهام أسبوعياً</div>
+            <div class="chart-bar-wrap">
+              <div class="chart-bar-col"><div class="chart-bar-val">40%</div><div class="chart-bar" style="height:40%;opacity:.55"></div><div class="chart-bar-label">س</div></div>
+              <div class="chart-bar-col"><div class="chart-bar-val">65%</div><div class="chart-bar" style="height:65%;opacity:.65"></div><div class="chart-bar-label">ح</div></div>
+              <div class="chart-bar-col"><div class="chart-bar-val">50%</div><div class="chart-bar" style="height:50%;opacity:.6"></div><div class="chart-bar-label">إ</div></div>
+              <div class="chart-bar-col"><div class="chart-bar-val">80%</div><div class="chart-bar" style="height:80%;opacity:.75"></div><div class="chart-bar-label">ث</div></div>
+              <div class="chart-bar-col"><div class="chart-bar-val">90%</div><div class="chart-bar" style="height:90%;opacity:.85"></div><div class="chart-bar-label">أ</div></div>
+              <div class="chart-bar-col"><div class="chart-bar-val">60%</div><div class="chart-bar" style="height:60%;opacity:.65"></div><div class="chart-bar-label">خ</div></div>
+              <div class="chart-bar-col"><div class="chart-bar-val">87%</div><div class="chart-bar" style="height:87%"></div><div class="chart-bar-label">ج</div></div>
+            </div>
+          </div>
+          <div style="background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radm);padding:16px">
+            <div style="font-size:12px;font-weight:700;color:var(--t2);margin-bottom:14px">توزيع المهام حسب النوع</div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;align-items:center;gap:9px;font-size:12px"><div style="width:9px;height:9px;border-radius:2px;background:#2e7d32;flex-shrink:0"></div><div style="flex:1;color:var(--t2)">تطوير</div><div style="flex:2;height:6px;background:var(--bg2);border-radius:3px;overflow:hidden"><div style="height:100%;background:#2e7d32;width:45%;border-radius:3px"></div></div><div style="font-weight:700;color:var(--t1);min-width:30px;text-align:left;padding-right:4px">45%</div></div>
+              <div style="display:flex;align-items:center;gap:9px;font-size:12px"><div style="width:9px;height:9px;border-radius:2px;background:#c2185b;flex-shrink:0"></div><div style="flex:1;color:var(--t2)">تصميم</div><div style="flex:2;height:6px;background:var(--bg2);border-radius:3px;overflow:hidden"><div style="height:100%;background:#c2185b;width:25%;border-radius:3px"></div></div><div style="font-weight:700;color:var(--t1);min-width:30px;text-align:left;padding-right:4px">25%</div></div>
+              <div style="display:flex;align-items:center;gap:9px;font-size:12px"><div style="width:9px;height:9px;border-radius:2px;background:#3949ab;flex-shrink:0"></div><div style="flex:1;color:var(--t2)">إدارة</div><div style="flex:2;height:6px;background:var(--bg2);border-radius:3px;overflow:hidden"><div style="height:100%;background:#3949ab;width:20%;border-radius:3px"></div></div><div style="font-weight:700;color:var(--t1);min-width:30px;text-align:left;padding-right:4px">20%</div></div>
+              <div style="display:flex;align-items:center;gap:9px;font-size:12px"><div style="width:9px;height:9px;border-radius:2px;background:#e65100;flex-shrink:0"></div><div style="flex:1;color:var(--t2)">اجتماعات</div><div style="flex:2;height:6px;background:var(--bg2);border-radius:3px;overflow:hidden"><div style="height:100%;background:#e65100;width:10%;border-radius:3px"></div></div><div style="font-weight:700;color:var(--t1);min-width:30px;text-align:left;padding-right:4px">10%</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI PANEL -->
+    <div class="ai-panel">
+      <div class="ai-header">
+        <div class="ai-header-icon">
+          <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.5"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.93 4.93l1.41 1.41M13.66 13.66l1.41 1.41M4.93 15.07l1.41-1.41M13.66 6.34l1.41-1.41" stroke="white" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+        </div>
+        <div>
+          <div class="ai-title">مساعد My Tasks</div>
+          <div class="ai-subtitle">مدعوم بالذكاء الاصطناعي</div>
+        </div>
+      </div>
+      <div class="ai-messages" id="ai-messages">
+        <div class="msg bot">مرحباً! أنا مساعدك في My Tasks. يمكنني إنشاء مهام، تلخيص تقدمك، أو اقتراح تحسينات لإنتاجيتك.<div class="msg-time">الآن</div></div>
+      </div>
+      <div class="quick-actions">
+        <div class="qa-label">اقتراحات سريعة</div>
+        <div class="qa-buttons">
+          <button class="qa-btn" onclick="sendQuick('لخّص تقدم العمل اليوم')">📊 لخّص تقدم اليوم</button>
+          <button class="qa-btn" onclick="sendQuick('ما المهام الأكثر إلحاحاً الآن؟')">⚡ المهام الأكثر إلحاحاً</button>
+          <button class="qa-btn" onclick="sendQuick('أنشئ مهمة جديدة')">+ أنشئ مهمة جديدة</button>
+        </div>
+      </div>
+      <div class="ai-input-row">
+        <textarea class="ai-input" id="ai-input" rows="1" placeholder="اسأل أي شيء..."></textarea>
+        <button class="send-btn" onclick="sendMessage()">
+          <svg viewBox="0 0 20 20"><path d="M2 10L18 2 14 18l-4-8-8-2z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Date
+const d = new Date();
+document.getElementById('today-date').textContent = d.toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+// Tasks data
+let tasks = [
+  {id:1, title:'مراجعة تصميم صفحة الهبوط', tag:'design', tagLabel:'تصميم', tagCls:'tag-design', due:'اليوم 14:00', priority:'p-high', assign:'سا', progress:70, done:false},
+  {id:2, title:'اجتماع مراجعة السبرينت الأسبوعي', tag:'meeting', tagLabel:'اجتماع', tagCls:'tag-meeting', due:'اكتمل 10:00', priority:'p-med', assign:'مح', progress:100, done:true},
+  {id:3, title:'تطوير API نقطة نهاية المصادقة', tag:'dev', tagLabel:'تطوير', tagCls:'tag-dev', due:'غداً 09:00', priority:'p-high', assign:'أح', progress:45, done:false},
+  {id:4, title:'كتابة وثيقة متطلبات المشروع Q2', tag:'work', tagLabel:'عمل', tagCls:'tag-work', due:'الخميس 17:00', priority:'p-low', assign:'نو', progress:20, done:false},
+  {id:5, title:'مراجعة طلبات دمج الكود المعلقة', tag:'dev', tagLabel:'تطوير', tagCls:'tag-dev', due:'متأخر! أمس', priority:'p-high', assign:'عم', progress:0, done:false},
+];
+
+function renderTasks(){
+  const list = document.getElementById('task-list');
+  list.innerHTML = '';
+  tasks.forEach(t=>{
+    const el = document.createElement('div');
+    el.className = 'task-card'+(t.done?' done':'');
+    el.innerHTML = `
+      <div class="check-circle" onclick="toggleTask(${t.id},event)"><svg viewBox="0 0 10 8"><polyline points="1,4 4,7 9,1" fill="none" stroke="white" stroke-width="1.5"/></svg></div>
+      <div class="task-content">
+        <div class="task-title">${t.title}</div>
+        <div class="task-meta">
+          <span class="task-tag ${t.tagCls}">${t.tagLabel}</span>
+          <span class="task-due">${t.due}</span>
+        </div>
+        ${t.progress>0&&!t.done?`<div class="prog-bar-wrap"><div class="prog-bar" style="width:${t.progress}%"></div></div>`:''}
+      </div>
+      <div class="task-priority ${t.priority}"></div>
+      <div class="task-assign">${t.assign}</div>`;
+    list.appendChild(el);
+  });
+  updateStats();
+}
+
+function toggleTask(id, e){
+  e.stopPropagation();
+  const t = tasks.find(x=>x.id===id);
+  if(t) t.done = !t.done;
+  renderTasks();
+}
+
+function updateStats(){
+  const done = tasks.filter(t=>t.done).length;
+  const total = tasks.length;
+  document.getElementById('stat-done').textContent = done;
+  document.getElementById('stat-inprog').textContent = tasks.filter(t=>!t.done).length;
+  document.getElementById('done-count').textContent = done+' / '+total;
+  document.getElementById('tasks-badge').textContent = tasks.filter(t=>!t.done).length;
+}
+
+function addNewTask(){
+  const title = prompt('عنوان المهمة الجديدة:');
+  if(!title) return;
+  tasks.unshift({id:Date.now(), title, tag:'work', tagLabel:'عمل', tagCls:'tag-work', due:'اليوم', priority:'p-med', assign:'أح', progress:0, done:false});
+  renderTasks();
+  addMsg('✅ تم إنشاء المهمة: "'+title+'" بنجاح وإضافتها لقائمة اليوم!','bot');
+}
+
+renderTasks();
+
+// TABS
+function showTab(tab, navEl){
+  ['tasks','kanban','auto','stats'].forEach(t=>{
+    document.getElementById('tab-'+t).classList.toggle('hidden', t!==tab);
+  });
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(navEl) navEl.classList.add('active');
+}
+
+// AI CHAT
+const aiResponses = {
+  'لخّص تقدم العمل اليوم': 'تقرير My Tasks اليوم:\n✅ أنجزت '+tasks.filter(t=>t.done).length+' مهام من أصل '+tasks.length+'\n🔄 4 مهام قيد التنفيذ\n⚠️ مهمتان متأخرتان تحتاجان تدخلاً عاجلاً\n📈 الكفاءة اليوم أعلى 33% من أمس',
+  'ما المهام الأكثر إلحاحاً الآن؟': 'حسب التحليل، أولوياتك الآن:\n1. 🔴 مراجعة طلبات دمج الكود — متأخرة منذ أمس\n2. 🟠 تطوير API المصادقة — موعد 09:00 غداً (45% فقط)\n3. 🟡 مراجعة صفحة الهبوط — موعد اليوم 14:00\nأنصح بالبدء بمراجعة الكود الآن!',
+  'أنشئ مهمة جديدة': 'سأفتح نافذة إضافة مهمة...',
+  'default': 'شكراً! أعمل على تحليل طلبك باستخدام بيانات مشروعاتك لتقديم أفضل إجابة ممكنة. هل يمكنك إضافة مزيد من التفاصيل؟'
+};
+
+function addMsg(text, type){
+  const msgs = document.getElementById('ai-messages');
+  const d = document.createElement('div');
+  d.className = 'msg '+type;
+  d.innerHTML = text.replace(/\n/g,'<br>')+'<div class="msg-time">الآن</div>';
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping(){
+  const msgs = document.getElementById('ai-messages');
+  const d = document.createElement('div');
+  d.className = 'typing';
+  d.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+  return d;
+}
+
+function sendQuick(text){
+  addMsg(text,'user');
+  const t = showTyping();
+  setTimeout(()=>{
+    t.remove();
+    const resp = aiResponses[text]||aiResponses.default;
+    addMsg(resp,'bot');
+    if(text==='أنشئ مهمة جديدة') setTimeout(addNewTask, 300);
+  }, 1100);
+}
+
+function sendMessage(){
+  const inp = document.getElementById('ai-input');
+  const text = inp.value.trim();
+  if(!text) return;
+  addMsg(text,'user');
+  inp.value='';
+  const t = showTyping();
+  setTimeout(()=>{t.remove(); addMsg(aiResponses.default,'bot');}, 1300);
+}
+
+document.getElementById('ai-input').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}
+});
+</script>
+</body>
+</html>
